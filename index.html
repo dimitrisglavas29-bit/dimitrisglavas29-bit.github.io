@@ -6,406 +6,224 @@
 <title>PromptAI</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Lato:wght@300;400;700&display=swap');
-
   :root {
-    --bg: #0c0c14;
-    --surface: #13131f;
-    --border: #22223a;
-    --accent: #d4af6a;
-    --accent2: #6a9fd4;
-    --text: #ede8da;
-    --muted: #5a566e;
-    --done: #2a2840;
-    --done-text: #3e3a58;
-    --red: #d46a6a;
-    --green: #6ad4a0;
+    --bg:#0c0c14;--surface:#13131f;--border:#22223a;--accent:#d4af6a;
+    --accent2:#6a9fd4;--text:#ede8da;--muted:#5a566e;--done-text:#3e3a58;
+    --red:#d46a6a;--green:#6ad4a0;
   }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;overflow:hidden;position:fixed;width:100%}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto}
+  .screen.active{display:flex}
 
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* HOME */
+  #homeScreen{align-items:center;justify-content:center;padding:60px 24px 40px;background:radial-gradient(ellipse at 50% 0%,#1a1a30 0%,var(--bg) 70%);gap:14px}
+  .home-logo{font-family:'Playfair Display',serif;font-size:3rem;color:var(--accent);text-align:center}
+  .home-logo em{color:var(--accent2);font-style:italic}
+  .home-tagline{color:var(--muted);font-size:0.82rem;text-align:center;margin-bottom:20px;letter-spacing:0.05em}
+  .home-btn{width:100%;max-width:380px;padding:18px 20px;border-radius:14px;border:1px solid var(--border);font-family:'Lato',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform 0.15s;text-align:left;display:flex;align-items:center;gap:14px}
+  .home-btn:active{transform:scale(0.97)}
+  .home-btn.primary{background:var(--accent);color:#0c0c14;border-color:var(--accent)}
+  .home-btn.secondary{background:var(--surface);color:var(--text)}
+  .btn-icon{font-size:1.4rem}
+  .btn-text{display:flex;flex-direction:column;gap:2px}
+  .btn-sub{font-size:0.72rem;font-weight:400;opacity:0.7}
 
-  html, body {
-    height: 100%;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Lato', sans-serif;
-    overflow: hidden;
-    position: fixed;
-    width: 100%;
-  }
+  /* GENERATOR */
+  #generatorScreen{padding:0;background:var(--bg)}
+  .gen-header{display:flex;align-items:center;gap:12px;padding:52px 20px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+  .back-btn{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;padding:4px 8px 4px 0}
+  .gen-header-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--accent)}
+  .gen-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+  .field-label{font-size:0.68rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  .field-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Lato',sans-serif;font-size:1rem;padding:14px 16px;outline:none;-webkit-appearance:none}
+  .field-input:focus{border-color:var(--accent2)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 14px;border-radius:100px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:0.82rem;cursor:pointer;transition:all 0.15s;font-family:'Lato',sans-serif}
+  .chip.selected{background:var(--accent);color:#0c0c14;border-color:var(--accent);font-weight:700}
+  .chip:active{transform:scale(0.95)}
+  .duration-row{display:flex;gap:8px}
+  .dur-btn{flex:1;padding:12px 8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:0.85rem;cursor:pointer;text-align:center;transition:all 0.15s;font-family:'Lato',sans-serif}
+  .dur-btn.selected{background:var(--accent2);color:#0c0c14;border-color:var(--accent2);font-weight:700}
+  .gen-footer{padding:16px 20px 40px;flex-shrink:0}
+  .btn-generate{width:100%;padding:18px;background:var(--accent);color:#0c0c14;border:none;border-radius:100px;font-family:'Lato',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform 0.15s;letter-spacing:0.04em}
+  .btn-generate:active{transform:scale(0.97)}
+  .btn-generate:disabled{opacity:0.4}
+  .loading-wrap{display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px 20px}
+  .loading-wrap.active{display:flex}
+  .spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{color:var(--muted);font-size:0.85rem}
+  #scenesResult{display:none;flex-direction:column;gap:10px;margin-top:4px}
+  #scenesResult.active{display:flex}
+  .scene-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+  .scene-num{background:var(--accent);color:#0c0c14;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;flex-shrink:0;margin-top:2px}
+  .scene-text{font-size:0.92rem;line-height:1.6;color:var(--text);flex:1}
+  .scene-dur{font-size:0.68rem;color:var(--muted);margin-top:4px}
+  .result-actions{display:flex;gap:10px;margin-top:6px}
+  .btn-use{flex:1;padding:16px;background:var(--accent);color:#0c0c14;border:none;border-radius:100px;font-family:'Lato',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer}
+  .btn-regen{padding:16px 18px;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:100px;font-family:'Lato',sans-serif;font-size:0.95rem;cursor:pointer}
 
-  /* SCREENS */
-  .screen { position: absolute; inset: 0; display: none; flex-direction: column; }
-  .screen.active { display: flex; }
+  /* SETUP */
+  #setupScreen{align-items:center;justify-content:center;padding:32px 24px;background:radial-gradient(ellipse at 50% 0%,#1a1a30 0%,var(--bg) 70%);gap:14px}
+  .setup-logo{font-family:'Playfair Display',serif;font-size:2.4rem;color:var(--accent);text-align:center}
+  .setup-logo em{color:var(--accent2);font-style:italic}
+  .setup-sub{color:var(--muted);font-size:0.8rem;margin-bottom:10px}
+  .setup-script-label{font-size:0.68rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;align-self:flex-start;width:100%;max-width:400px}
+  textarea{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Lato',sans-serif;font-size:1rem;line-height:1.65;padding:16px;resize:none;outline:none;-webkit-appearance:none;height:200px}
+  textarea:focus{border-color:var(--accent2)}
+  .btn-start{width:100%;max-width:400px;padding:18px;background:var(--accent);color:#0c0c14;border:none;border-radius:100px;font-family:'Lato',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform 0.15s}
+  .btn-start:active{transform:scale(0.97)}
+  .no-support{color:var(--red);font-size:0.78rem;text-align:center;margin-top:8px;max-width:380px;line-height:1.5;display:none}
 
-  /* ===== SETUP SCREEN ===== */
-  #setupScreen {
-    align-items: center;
-    justify-content: center;
-    padding: 32px 24px;
-    background: radial-gradient(ellipse at 50% 0%, #1a1a30 0%, var(--bg) 70%);
-  }
-
-  .setup-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.8rem;
-    color: var(--accent);
-    margin-bottom: 6px;
-    text-align: center;
-  }
-
-  .setup-logo em { color: var(--accent2); font-style: italic; }
-
-  .setup-tagline {
-    color: var(--muted);
-    font-size: 0.85rem;
-    text-align: center;
-    margin-bottom: 40px;
-    letter-spacing: 0.05em;
-  }
-
-  .setup-script-label {
-    font-size: 0.7rem;
-    letter-spacing: 0.12em;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    align-self: flex-start;
-    width: 100%;
-    max-width: 400px;
-  }
-
-  textarea {
-    width: 100%;
-    max-width: 400px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    color: var(--text);
-    font-family: 'Lato', sans-serif;
-    font-size: 1rem;
-    line-height: 1.65;
-    padding: 16px;
-    resize: none;
-    outline: none;
-    -webkit-appearance: none;
-    height: 220px;
-    margin-bottom: 20px;
-  }
-
-  textarea:focus { border-color: var(--accent2); }
-
-  .btn-start {
-    width: 100%;
-    max-width: 400px;
-    padding: 18px;
-    background: var(--accent);
-    color: #0c0c14;
-    border: none;
-    border-radius: 100px;
-    font-family: 'Lato', sans-serif;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: transform 0.15s, background 0.15s;
-  }
-
-  .btn-start:active { transform: scale(0.97); background: #e0c07a; }
-
-  /* ===== PROMPTER SCREEN ===== */
-  #prompterScreen { background: var(--bg); }
-
-  /* Camera */
-  .camera-wrap {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
-  #cameraFeed {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    opacity: 0.2;
-  }
-
-  .camera-vignette {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at center, transparent 30%, rgba(12,12,20,0.85) 100%),
-      linear-gradient(to bottom, rgba(12,12,20,0.7) 0%, transparent 25%, transparent 75%, rgba(12,12,20,0.9) 100%);
-  }
-
-  /* Top bar */
-  .top-bar {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 52px 20px 14px;
-    background: linear-gradient(to bottom, rgba(12,12,20,0.95), transparent);
-    flex-shrink: 0;
-  }
-
-  .top-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.1rem;
-    color: var(--accent);
-  }
-
-  .rec-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    color: var(--red);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-
-  .rec-badge.active { opacity: 1; }
-
-  .rec-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--red);
-    animation: blink 1s infinite;
-  }
-
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
-
-  /* Script area */
-  .script-area {
-    position: relative;
-    z-index: 5;
-    flex: 1;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-  }
-
-  .script-area::before,
-  .script-area::after {
-    content: '';
-    position: absolute;
-    left: 0; right: 0;
-    height: 100px;
-    z-index: 2;
-    pointer-events: none;
-  }
-  .script-area::before {
-    top: 0;
-    background: linear-gradient(to bottom, rgba(12,12,20,0.9), transparent);
-  }
-  .script-area::after {
-    bottom: 0;
-    background: linear-gradient(to top, rgba(12,12,20,0.9), transparent);
-  }
-
-  /* Focus line */
-  .focus-line {
-    position: absolute;
-    left: 24px; right: 24px;
-    top: 50%;
-    height: 56px;
-    transform: translateY(-50%);
-    border-top: 1px solid rgba(212,175,106,0.12);
-    border-bottom: 1px solid rgba(212,175,106,0.12);
-    border-radius: 4px;
-    z-index: 1;
-    pointer-events: none;
-  }
-
-  .script-scroll {
-    width: 100%;
-    padding: 0 24px;
-    transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    padding-top: 160px;
-    padding-bottom: 160px;
-  }
-
-  .word {
-    display: inline;
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-    line-height: 1.6;
-    transition: color 0.25s, opacity 0.25s;
-  }
-
-  .word-space {
-    display: inline;
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-  }
-
-  .word.done { color: var(--done-text); opacity: 0.3; }
-
-  .word.current {
-    color: var(--accent);
-    text-shadow: 0 0 30px rgba(212,175,106,0.4);
-  }
-
-  .word.upcoming { color: var(--text); }
-
-  /* Bottom controls */
-  .bottom-bar {
-    position: relative;
-    z-index: 10;
-    padding: 16px 20px 36px;
-    background: linear-gradient(to top, rgba(12,12,20,0.98), transparent);
-    flex-shrink: 0;
-  }
-
-  .controls-row {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-
-  .btn-control {
-    flex: 1;
-    padding: 15px 10px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    font-family: 'Lato', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s;
-    letter-spacing: 0.03em;
-  }
-
-  .btn-control:active { transform: scale(0.96); }
-
-  .btn-go {
-    background: var(--accent);
-    color: #0c0c14;
-    border-color: var(--accent);
-    flex: 2;
-  }
-
-  .btn-stop {
-    background: transparent;
-    color: var(--red);
-    border-color: rgba(212,106,106,0.3);
-  }
-
-  .btn-reset {
-    background: transparent;
-    color: var(--muted);
-    border-color: var(--border);
-  }
-
-  .btn-control:disabled { opacity: 0.3; }
-
-  /* Progress */
-  .progress-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .progress-bg {
-    flex: 1;
-    height: 3px;
-    background: var(--border);
-    border-radius: 2px;
-  }
-
-  .progress-fill {
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent2), var(--accent));
-    border-radius: 2px;
-    width: 0%;
-    transition: width 0.4s ease;
-  }
-
-  .progress-label {
-    font-size: 0.7rem;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    min-width: 36px;
-    text-align: right;
-  }
-
-  /* Transcript pill */
-  .transcript-pill {
-    position: absolute;
-    bottom: 110px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 8;
-    background: rgba(19,19,31,0.85);
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    padding: 6px 16px;
-    font-size: 0.75rem;
-    color: var(--muted);
-    font-style: italic;
-    max-width: 80%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    backdrop-filter: blur(8px);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-
-  .transcript-pill.visible { opacity: 1; }
-
-  /* No support message */
-  .no-support {
-    color: var(--red);
-    font-size: 0.8rem;
-    text-align: center;
-    margin-top: 16px;
-    max-width: 400px;
-    line-height: 1.5;
-    display: none;
-  }
+  /* PROMPTER */
+  #prompterScreen{background:var(--bg);overflow:hidden}
+  .camera-wrap{position:absolute;inset:0;z-index:0}
+  #cameraFeed{width:100%;height:100%;object-fit:cover;opacity:0.2}
+  .camera-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(12,12,20,0.85) 100%),linear-gradient(to bottom,rgba(12,12,20,0.7) 0%,transparent 25%,transparent 75%,rgba(12,12,20,0.9) 100%)}
+  .top-bar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:52px 20px 14px;background:linear-gradient(to bottom,rgba(12,12,20,0.95),transparent);flex-shrink:0}
+  .top-back{background:none;border:none;color:var(--muted);font-size:0.8rem;cursor:pointer;font-family:'Lato',sans-serif}
+  .rec-badge{display:flex;align-items:center;gap:6px;font-size:0.7rem;letter-spacing:0.1em;color:var(--red);opacity:0;transition:opacity 0.3s}
+  .rec-badge.active{opacity:1}
+  .rec-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+  .script-area{position:relative;z-index:5;flex:1;overflow:hidden;display:flex;align-items:center}
+  .script-area::before,.script-area::after{content:'';position:absolute;left:0;right:0;height:100px;z-index:2;pointer-events:none}
+  .script-area::before{top:0;background:linear-gradient(to bottom,rgba(12,12,20,0.9),transparent)}
+  .script-area::after{bottom:0;background:linear-gradient(to top,rgba(12,12,20,0.9),transparent)}
+  .focus-line{position:absolute;left:24px;right:24px;top:50%;height:56px;transform:translateY(-50%);border-top:1px solid rgba(212,175,106,0.12);border-bottom:1px solid rgba(212,175,106,0.12);border-radius:4px;z-index:1;pointer-events:none}
+  .script-scroll{width:100%;padding:160px 24px;transition:transform 0.55s cubic-bezier(0.25,0.46,0.45,0.94)}
+  .word{display:inline;font-family:'Playfair Display',serif;font-size:2rem;line-height:1.6;transition:color 0.25s,opacity 0.25s}
+  .word-space{display:inline;font-family:'Playfair Display',serif;font-size:2rem}
+  .word.done{color:var(--done-text);opacity:0.3}
+  .word.current{color:var(--accent);text-shadow:0 0 30px rgba(212,175,106,0.4)}
+  .word.upcoming{color:var(--text)}
+  .bottom-bar{position:relative;z-index:10;padding:16px 20px 36px;background:linear-gradient(to top,rgba(12,12,20,0.98),transparent);flex-shrink:0}
+  .controls-row{display:flex;gap:10px;margin-bottom:14px}
+  .btn-control{flex:1;padding:15px 10px;border-radius:14px;border:1px solid var(--border);font-family:'Lato',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;transition:transform 0.15s}
+  .btn-control:active{transform:scale(0.96)}
+  .btn-go{background:var(--accent);color:#0c0c14;border-color:var(--accent);flex:2}
+  .btn-stop{background:transparent;color:var(--red);border-color:rgba(212,106,106,0.3)}
+  .btn-reset{background:transparent;color:var(--muted);border-color:var(--border)}
+  .btn-control:disabled{opacity:0.3}
+  .progress-row{display:flex;align-items:center;gap:10px}
+  .progress-bg{flex:1;height:3px;background:var(--border);border-radius:2px}
+  .progress-fill{height:3px;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px;width:0%;transition:width 0.4s ease}
+  .progress-label{font-size:0.7rem;color:var(--muted);min-width:36px;text-align:right}
+  .transcript-pill{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);z-index:8;background:rgba(19,19,31,0.85);border:1px solid var(--border);border-radius:100px;padding:6px 16px;font-size:0.75rem;color:var(--muted);font-style:italic;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px);opacity:0;transition:opacity 0.3s}
+  .transcript-pill.visible{opacity:1}
 </style>
 </head>
 <body>
 
-<!-- SETUP SCREEN -->
-<div class="screen active" id="setupScreen">
-  <div class="setup-logo">Prompt<em>AI</em></div>
-  <div class="setup-tagline">Ελληνικό Teleprompter με αναγνώριση φωνής</div>
+<!-- HOME -->
+<div class="screen active" id="homeScreen">
+  <div class="home-logo">Prompt<em>AI</em></div>
+  <div class="home-tagline">Ελληνικό Teleprompter με AI Script Generator</div>
+  <button class="home-btn primary" onclick="showScreen('generatorScreen')">
+    <span class="btn-icon">✨</span>
+    <span class="btn-text"><span>Δημιούργησε Script με AI</span><span class="btn-sub">Βάλε επάγγελμα &amp; θέμα — το AI γράφει για σένα</span></span>
+  </button>
+  <button class="home-btn secondary" onclick="showScreen('setupScreen')">
+    <span class="btn-icon">📝</span>
+    <span class="btn-text"><span>Έχω ήδη Script</span><span class="btn-sub">Βάλε το κείμενό σου και ξεκίνα</span></span>
+  </button>
+</div>
 
-  <div class="setup-script-label">Το Script σου</div>
-  <textarea id="scriptInput" placeholder="Γράψε ή επικόλλησε το κείμενό σου εδώ..."></textarea>
-
-  <button class="btn-start" onclick="goToPrompter()">Συνέχεια →</button>
-  <div class="no-support" id="noSupport">
-    ⚠️ Ο browser σου δεν υποστηρίζει αναγνώριση φωνής.<br>Χρησιμοποίησε Safari στο iPhone.
+<!-- GENERATOR -->
+<div class="screen" id="generatorScreen">
+  <div class="gen-header">
+    <button class="back-btn" onclick="showScreen('homeScreen')">←</button>
+    <div class="gen-header-title">AI Script Generator</div>
+  </div>
+  <div class="gen-body" id="genBody">
+    <div>
+      <div class="field-label">Επάγγελμα / Niche</div>
+      <div class="chips" id="profChips">
+        <div class="chip" onclick="selectChip(this,'prof')">Παιδίατρος</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Ψυχολόγος</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Personal Trainer</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Διατροφολόγος</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Δερματολόγος</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Οδοντίατρος</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Life Coach</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Real Estate</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Λογιστής</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Δικηγόρος</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Φυσιοθεραπευτής</div>
+        <div class="chip" onclick="selectChip(this,'prof')">Μακιγιέρ</div>
+      </div>
+      <input class="field-input" id="profCustom" placeholder="ή γράψε το δικό σου..." style="margin-top:10px" oninput="clearChips('prof')">
+    </div>
+    <div>
+      <div class="field-label">Θέμα Reel</div>
+      <input class="field-input" id="topicInput" placeholder="π.χ. «3 λάθη που κάνουν οι γονείς με τον ύπνο»">
+    </div>
+    <div>
+      <div class="field-label">Στυλ</div>
+      <div class="chips" id="formatChips">
+        <div class="chip selected" onclick="selectChip(this,'format')">Εκπαιδευτικό</div>
+        <div class="chip" onclick="selectChip(this,'format')">Myth vs Truth</div>
+        <div class="chip" onclick="selectChip(this,'format')">Λίστα Tips</div>
+        <div class="chip" onclick="selectChip(this,'format')">Ερώτηση–Απάντηση</div>
+        <div class="chip" onclick="selectChip(this,'format')">Storytelling</div>
+      </div>
+    </div>
+    <div>
+      <div class="field-label">Διάρκεια Reel</div>
+      <div class="duration-row">
+        <div class="dur-btn" onclick="selectDur(this)" data-sec="15">15″</div>
+        <div class="dur-btn selected" onclick="selectDur(this)" data-sec="30">30″</div>
+        <div class="dur-btn" onclick="selectDur(this)" data-sec="45">45″</div>
+        <div class="dur-btn" onclick="selectDur(this)" data-sec="60">60″</div>
+      </div>
+    </div>
+    <div class="loading-wrap" id="loadingWrap">
+      <div class="spinner"></div>
+      <div class="loading-text">Γράφω το script σου...</div>
+    </div>
+    <div id="scenesResult">
+      <div class="field-label" style="margin-bottom:4px">Σκηνές Script</div>
+      <div id="sceneCards"></div>
+      <div class="result-actions">
+        <button class="btn-use" onclick="useScript()">Χρησιμοποίησε το →</button>
+        <button class="btn-regen" onclick="generateScript()">↺ Ξανά</button>
+      </div>
+    </div>
+  </div>
+  <div class="gen-footer" id="genFooter">
+    <button class="btn-generate" id="btnGenerate" onclick="generateScript()">✨ Δημιούργησε Script</button>
   </div>
 </div>
 
-<!-- PROMPTER SCREEN -->
-<div class="screen" id="prompterScreen">
+<!-- SETUP -->
+<div class="screen" id="setupScreen">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;gap:14px;background:radial-gradient(ellipse at 50% 0%,#1a1a30 0%,var(--bg) 70%)">
+    <button style="align-self:flex-start;background:none;border:none;color:var(--muted);font-size:0.85rem;cursor:pointer;font-family:Lato,sans-serif" onclick="showScreen('homeScreen')">← Πίσω</button>
+    <div class="setup-logo">Prompt<em>AI</em></div>
+    <div class="setup-sub">Βάλε το script σου</div>
+    <div class="setup-script-label">Κείμενο</div>
+    <textarea id="scriptInput" placeholder="Γράψε ή επικόλλησε το κείμενό σου εδώ..."></textarea>
+    <button class="btn-start" onclick="goToPrompter()">Έναρξη Teleprompter →</button>
+    <div class="no-support" id="noSupport">⚠️ Χρησιμοποίησε Safari στο iPhone για αναγνώριση φωνής.</div>
+  </div>
+</div>
 
+<!-- PROMPTER -->
+<div class="screen" id="prompterScreen">
   <div class="camera-wrap">
     <video id="cameraFeed" autoplay muted playsinline webkit-playsinline></video>
     <div class="camera-vignette"></div>
   </div>
-
   <div class="top-bar">
-    <div class="top-logo">PromptAI</div>
-    <div class="rec-badge" id="recBadge">
-      <div class="rec-dot"></div>
-      <span>LIVE</span>
-    </div>
+    <button class="top-back" onclick="stopRecognition();showScreen('homeScreen')">← Έξοδος</button>
+    <div class="rec-badge" id="recBadge"><div class="rec-dot"></div><span>LIVE</span></div>
   </div>
-
   <div class="script-area" id="scriptArea">
     <div class="focus-line"></div>
     <div class="script-scroll" id="scriptScroll"></div>
   </div>
-
-  <div class="transcript-pill" id="transcriptPill">—</div>
-
+  <div class="transcript-pill" id="transcriptPill"></div>
   <div class="bottom-bar">
     <div class="controls-row">
       <button class="btn-control btn-go" id="btnStart" onclick="startRecognition()">▶ Έναρξη</button>
@@ -420,188 +238,233 @@
 </div>
 
 <script>
-  let words = [];
-  let currentIndex = 0;
-  let recognition = null;
-  let isRunning = false;
-  let transcriptTimer = null;
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
 
-  // Check support on load
-  window.addEventListener('load', () => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
-      document.getElementById('noSupport').style.display = 'block';
+  let selectedProf='', selectedFormat='Εκπαιδευτικό', selectedDur=30;
+
+  function selectChip(el,group){
+    document.querySelectorAll('#'+group+'Chips .chip').forEach(c=>c.classList.remove('selected'));
+    el.classList.add('selected');
+    if(group==='prof'){selectedProf=el.textContent;document.getElementById('profCustom').value='';}
+    if(group==='format') selectedFormat=el.textContent;
+  }
+  function clearChips(group){
+    document.querySelectorAll('#'+group+'Chips .chip').forEach(c=>c.classList.remove('selected'));
+    if(group==='prof') selectedProf='';
+  }
+  function selectDur(el){
+    document.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDur=parseInt(el.dataset.sec);
+  }
+
+  async function generateScript(){
+    const prof=document.getElementById('profCustom').value.trim()||selectedProf;
+    const topic=document.getElementById('topicInput').value.trim();
+    if(!prof){alert('Διάλεξε ή γράψε το επάγγελμά σου!');return;}
+    if(!topic){alert('Γράψε ένα θέμα για το reel!');return;}
+
+    document.getElementById('loadingWrap').classList.add('active');
+    document.getElementById('scenesResult').classList.remove('active');
+    document.getElementById('btnGenerate').disabled=true;
+    document.getElementById('genFooter').style.display='none';
+    setTimeout(()=>document.getElementById('loadingWrap').scrollIntoView({behavior:'smooth',block:'center'}),100);
+
+    const scenesCount=Math.round(selectedDur/4);
+    const prompt=`Είσαι ειδικός στη δημιουργία περιεχομένου για Instagram Reels στα ελληνικά.
+
+Δημιούργησε script για Reel:
+- Επάγγελμα/Niche: ${prof}
+- Θέμα: ${topic}
+- Στυλ: ${selectedFormat}
+- Διάρκεια: ${selectedDur} δευτερόλεπτα
+- Αριθμός σκηνών: ${scenesCount} σκηνές των 3-4 δευτερολέπτων
+
+ΚΑΝΟΝΕΣ:
+- ΜΟΝΟ λεκτικό περιεχόμενο (τι λέει ο εκφωνητής)
+- Καμία stage direction ή περιγραφή εικόνας
+- Κάθε σκηνή: σύντομη και δυνατή
+- 1η σκηνή: hook που αρπάζει την προσοχή
+- Τελευταία σκηνή: call to action
+- Φυσικά ελληνικά, ζεστό & επαγγελματικό ύφος
+
+Απάντησε ΜΟΝΟ σε JSON χωρίς markdown:
+{"scenes":[{"num":1,"text":"...","seconds":4},{"num":2,"text":"...","seconds":3}]}`;
+
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+      });
+      const data=await res.json();
+      const raw=data.content.map(b=>b.text||'').join('');
+      const clean=raw.replace(/```json|```/g,'').trim();
+      const parsed=JSON.parse(clean);
+      renderScenes(parsed.scenes);
+    }catch(e){
+      alert('Κάτι πήγε στραβά. Δοκίμασε ξανά!');
+      document.getElementById('genFooter').style.display='block';
     }
+    document.getElementById('loadingWrap').classList.remove('active');
+    document.getElementById('btnGenerate').disabled=false;
+  }
 
-    // Load example
-    document.getElementById('scriptInput').value =
-      'Καλημέρα σε όλους. Σήμερα θα μιλήσουμε για τον ύπνο στα βρέφη. Ο ύπνος είναι απαραίτητος για την ανάπτυξη του παιδιού. Κατά τη διάρκεια του ύπνου ο εγκέφαλος επεξεργάζεται τις εμπειρίες της ημέρας. Τα βρέφη χρειάζονται περισσότερες ώρες ύπνου από τους ενήλικες.';
+  function renderScenes(scenes){
+    const c=document.getElementById('sceneCards');
+    c.innerHTML='';
+    scenes.forEach(s=>{
+      const d=document.createElement('div');
+      d.className='scene-card';
+      d.innerHTML='<div class="scene-num">'+s.num+'</div><div class="scene-text">'+s.text+'<div class="scene-dur">~'+s.seconds+' δευτ.</div></div>';
+      c.appendChild(d);
+    });
+    document.getElementById('scenesResult').classList.add('active');
+    setTimeout(()=>document.getElementById('scenesResult').scrollIntoView({behavior:'smooth',block:'start'}),100);
+  }
+
+  function useScript(){
+    const cards=document.querySelectorAll('#sceneCards .scene-text');
+    const txt=Array.from(cards).map(c=>{
+      const clone=c.cloneNode(true);
+      clone.querySelector('.scene-dur')?.remove();
+      return clone.textContent.trim();
+    }).join(' ');
+    document.getElementById('scriptInput').value=txt;
+    goToPrompter();
+  }
+
+  // TELEPROMPTER
+  let words=[],currentIndex=0,recognition=null,isRunning=false,tTimer=null;
+
+  window.addEventListener('load',()=>{
+    if(!(window.SpeechRecognition||window.webkitSpeechRecognition))
+      document.getElementById('noSupport').style.display='block';
   });
 
-  async function goToPrompter() {
-    const text = document.getElementById('scriptInput').value.trim();
-    if (!text) { alert('Γράψε πρώτα το script σου!'); return; }
-
-    words = text.split(/\s+/).filter(Boolean);
-    currentIndex = 0;
-
-    // Switch screens
-    document.getElementById('setupScreen').classList.remove('active');
-    document.getElementById('prompterScreen').classList.add('active');
-
+  async function goToPrompter(){
+    const text=document.getElementById('scriptInput').value.trim();
+    if(!text){alert('Δεν υπάρχει script!');return;}
+    words=text.split(/\s+/).filter(Boolean);
+    currentIndex=0;
+    showScreen('prompterScreen');
     renderWords();
-    await startCamera();
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+      document.getElementById('cameraFeed').srcObject=s;
+    }catch(e){}
   }
 
-  async function startCamera() {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user' },
-        audio: false
-      });
-      document.getElementById('cameraFeed').srcObject = stream;
-    } catch(e) {
-      // Camera denied — just continue without it
-    }
-  }
-
-  function renderWords() {
-    const scroll = document.getElementById('scriptScroll');
-    scroll.innerHTML = '';
-    words.forEach((w, i) => {
-      const span = document.createElement('span');
-      span.className = 'word upcoming';
-      span.dataset.i = i;
-      span.textContent = w;
-      scroll.appendChild(span);
-      const sp = document.createElement('span');
-      sp.className = 'word-space';
-      sp.textContent = ' ';
-      scroll.appendChild(sp);
+  function renderWords(){
+    const sc=document.getElementById('scriptScroll');
+    sc.innerHTML='';
+    words.forEach((w,i)=>{
+      const s=document.createElement('span');
+      s.className='word upcoming';s.dataset.i=i;s.textContent=w;sc.appendChild(s);
+      const sp=document.createElement('span');sp.className='word-space';sp.textContent=' ';sc.appendChild(sp);
     });
     updateHighlight();
   }
 
-  function updateHighlight() {
-    document.querySelectorAll('.word').forEach((el, i) => {
-      el.className = 'word';
-      if (i < currentIndex) el.classList.add('done');
-      else if (i === currentIndex) el.classList.add('current');
+  function updateHighlight(){
+    document.querySelectorAll('.word').forEach((el,i)=>{
+      el.className='word';
+      if(i<currentIndex)el.classList.add('done');
+      else if(i===currentIndex)el.classList.add('current');
       else el.classList.add('upcoming');
     });
-    scrollToWord();
-    updateProgress();
+    scrollToWord();updateProgress();
   }
 
-  function scrollToWord() {
-    const area = document.getElementById('scriptArea');
-    const scroll = document.getElementById('scriptScroll');
-    const cur = scroll.querySelector('.current');
-    if (!cur) return;
-
-    const areaH = area.offsetHeight;
-    const wordTop = cur.offsetTop;
-    const target = wordTop - areaH / 2 + cur.offsetHeight / 2 - 160;
-    scroll.style.transform = `translateY(${-Math.max(0, target)}px)`;
+  function scrollToWord(){
+    const area=document.getElementById('scriptArea');
+    const sc=document.getElementById('scriptScroll');
+    const cur=sc.querySelector('.current');
+    if(!cur)return;
+    const t=cur.offsetTop-area.offsetHeight/2+cur.offsetHeight/2-160;
+    sc.style.transform='translateY('+(-Math.max(0,t))+'px)';
   }
 
-  function updateProgress() {
-    const pct = words.length > 0 ? Math.round((currentIndex / words.length) * 100) : 0;
-    document.getElementById('progressFill').style.width = pct + '%';
-    document.getElementById('progressLabel').textContent = pct + '%';
+  function updateProgress(){
+    const p=words.length>0?Math.round((currentIndex/words.length)*100):0;
+    document.getElementById('progressFill').style.width=p+'%';
+    document.getElementById('progressLabel').textContent=p+'%';
   }
 
-  function startRecognition() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { alert('Δεν υποστηρίζεται. Χρησιμοποίησε Safari.'); return; }
-
-    recognition = new SR();
-    recognition.lang = 'el-GR';
-    recognition.continuous = true;
-    recognition.interimResults = true;
-
-    recognition.onresult = (e) => {
-      let text = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        text += e.results[i][0].transcript;
-      }
-      if (text.trim()) {
-        showTranscript(text);
-        matchWords(text);
-      }
+  function startRecognition(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){alert('Χρησιμοποίησε Safari στο iPhone!');return;}
+    recognition=new SR();
+    recognition.lang='el-GR';recognition.continuous=true;recognition.interimResults=true;
+    recognition.onresult=(e)=>{
+      let t='';
+      for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;
+      if(t.trim()){showTranscript(t);matchWords(t);}
     };
-
-    recognition.onerror = (e) => { if (e.error !== 'no-speech' && isRunning) {} };
-    recognition.onend = () => { if (isRunning) recognition.start(); };
-
-    recognition.start();
-    isRunning = true;
-    document.getElementById('btnStart').disabled = true;
-    document.getElementById('btnStop').disabled = false;
+    recognition.onerror=()=>{};
+    recognition.onend=()=>{if(isRunning)recognition.start();};
+    recognition.start();isRunning=true;
+    document.getElementById('btnStart').disabled=true;
+    document.getElementById('btnStop').disabled=false;
     document.getElementById('recBadge').classList.add('active');
   }
 
-  function stopRecognition() {
-    isRunning = false;
-    if (recognition) { recognition.stop(); recognition = null; }
-    document.getElementById('btnStart').disabled = false;
-    document.getElementById('btnStop').disabled = true;
+  function stopRecognition(){
+    isRunning=false;
+    if(recognition){recognition.stop();recognition=null;}
+    document.getElementById('btnStart').disabled=false;
+    document.getElementById('btnStop').disabled=true;
     document.getElementById('recBadge').classList.remove('active');
   }
 
-  function resetPrompter() {
-    stopRecognition();
-    currentIndex = 0;
-    document.getElementById('scriptScroll').style.transform = 'translateY(0)';
+  function resetPrompter(){
+    stopRecognition();currentIndex=0;
+    document.getElementById('scriptScroll').style.transform='translateY(0)';
     updateHighlight();
   }
 
-  function showTranscript(text) {
-    const pill = document.getElementById('transcriptPill');
-    pill.textContent = text.slice(-60);
-    pill.classList.add('visible');
-    clearTimeout(transcriptTimer);
-    transcriptTimer = setTimeout(() => pill.classList.remove('visible'), 2500);
+  function showTranscript(t){
+    const p=document.getElementById('transcriptPill');
+    p.textContent=t.slice(-60);p.classList.add('visible');
+    clearTimeout(tTimer);tTimer=setTimeout(()=>p.classList.remove('visible'),2500);
   }
 
-  function norm(s) {
-    return s.toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[.,!?;:«»""''()\-]/g, '').trim();
+  function norm(s){
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?;:«»""''()\-]/g,'').trim();
   }
-
-  function lev(a, b) {
-    const m = a.length, n = b.length;
-    const d = Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));
-    for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
+  function lev(a,b){
+    const m=a.length,n=b.length;
+    const d=Array.from({length:m+1},(_,i)=>Array.from({length:n+1},(_,j)=>i===0?j:j===0?i:0));
+    for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)
       d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]:1+Math.min(d[i-1][j],d[i][j-1],d[i-1][j-1]);
     return d[m][n];
   }
-
-  function matchWords(transcript) {
-    const spoken = transcript.trim().split(/\s+/).map(norm).filter(Boolean);
-    const lookahead = 8;
-
-    let best = 0, bestAdv = 0;
-
-    for (let off = 0; off <= Math.min(3, spoken.length-1); off++) {
-      let matches = 0, adv = 0;
-      for (let j = 0; j < lookahead && (currentIndex+j) < words.length && (off+j) < spoken.length; j++) {
-        const sw = norm(words[currentIndex+j]);
-        const sp = spoken[off+j];
-        if (sw === sp || lev(sw, sp) <= 1) { matches++; adv = j+1; }
-        else break;
+  function matchWords(transcript){
+    const spoken=transcript.trim().split(/\s+/).map(norm).filter(Boolean);
+    if(!spoken.length)return;
+    let best=0;
+    for(let si=0;si<spoken.length;si++){
+      const sp=spoken[si];
+      for(let sj=0;sj<15&&(currentIndex+sj)<words.length;sj++){
+        const sw=norm(words[currentIndex+sj]);
+        if(sw===sp||(sw.length>3&&lev(sw,sp)<=1)){
+          let adv=sj+1;
+          for(let k=1;k<6&&(si+k)<spoken.length&&(currentIndex+sj+k)<words.length;k++){
+            const sw2=norm(words[currentIndex+sj+k]);
+            const sp2=spoken[si+k];
+            if(sw2===sp2||(sw2.length>3&&lev(sw2,sp2)<=1))adv=sj+k+1;else break;
+          }
+          if(adv>best)best=adv;break;
+        }
       }
-      if (matches > best) { best = matches; bestAdv = adv; }
     }
-
-    if (best >= 2 && bestAdv > 0) {
-      currentIndex = Math.min(currentIndex + bestAdv, words.length);
+    if(best>0){
+      currentIndex=Math.min(currentIndex+best,words.length);
       updateHighlight();
-      if (currentIndex >= words.length) {
-        stopRecognition();
-        document.getElementById('recBadge').classList.remove('active');
-      }
+      if(currentIndex>=words.length){stopRecognition();document.getElementById('recBadge').classList.remove('active');}
     }
   }
 </script>
